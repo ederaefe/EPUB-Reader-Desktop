@@ -584,6 +584,9 @@ input[type="checkbox"]:indeterminate::after,
 
 /* Tier 2: Elevated Surfaces (Drawers, Modals, Popovers, Cards) */
 :is(html[data-theme="day"], html[data-theme="light-sepia"], html[data-theme="dark-sepia"]) :where(
+    .bg-\[\#121316\],
+    .bg-\[\#121316\]\/95,
+    .bg-\[\#121316\]\/98,
     .bg-\[\#141414\],
     .bg-\[\#151820\],
     .bg-\[\#151820\]\/70,

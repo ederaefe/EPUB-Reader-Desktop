@@ -449,18 +449,14 @@ export const FluidClimaxProgressBar: React.FC<FluidClimaxProgressBarProps> = ({
             onChange={(e) => setPageInputVal(e.target.value.replace(/[^0-9]/g, ''))}
             onKeyDown={handlePageKeyDown}
             onBlur={handlePageCommit}
-            className={`w-11 h-6 px-1 text-center text-[12px] font-mono font-bold rounded outline-none border transition-all ${
-              isLightMode
-                ? 'bg-neutral-900 text-white border-neutral-900 selection:bg-white selection:text-neutral-900 shadow-md'
-                : 'bg-white text-black border-white selection:bg-black selection:text-white shadow-md'
-            }`}
+            className="w-12 h-6 px-1.5 text-center text-[12px] font-mono font-bold rounded-md outline-none border border-[var(--app-accent)] ring-1 ring-[var(--app-accent)]/30 bg-[var(--app-input-bg)] text-[var(--app-text-strong)] selection:bg-[var(--app-accent)] selection:text-[var(--app-btn-primary-fg)] shadow-xs transition-all"
             aria-label="Go to page"
           />
         ) : (
           <button
             type="button"
             onClick={() => setIsEditingPage(true)}
-            className="inline-flex items-center justify-center px-1.5 py-0.5 rounded border border-white/20 dark:border-white/20 hover:border-[var(--app-accent)] bg-black/10 dark:bg-white/10 hover:bg-black/20 dark:hover:bg-white/20 text-[var(--app-text-strong)] cursor-pointer transition-all duration-150 shadow-2xs font-mono font-semibold text-[12px]"
+            className="inline-flex items-center justify-center min-w-[28px] h-6 px-1.5 rounded-md border border-[var(--app-border)] hover:border-[var(--app-accent)] bg-[var(--app-surface)]/80 hover:bg-[var(--app-surface-hover)] text-[var(--app-text-strong)] cursor-pointer transition-all duration-150 shadow-2xs font-mono font-semibold text-[12px]"
             title="Click to go to page"
             aria-label={`Current page ${displayedEndPage}. Click to jump to page`}
           >
@@ -468,7 +464,7 @@ export const FluidClimaxProgressBar: React.FC<FluidClimaxProgressBarProps> = ({
           </button>
         )}
         <span className="text-[var(--app-text-muted)] opacity-60">/</span>
-        <span>{safeTotal}</span>
+        <span className="text-[var(--app-text-strong)]">{safeTotal}</span>
       </div>
     </footer>
   )

@@ -137,8 +137,10 @@ export interface DesktopAPI {
     validateBookSite: (url: string) => Promise<BookBrowserValidateResult>
     setCustomDomains: (domains: string[]) => Promise<boolean>
     getDownloadsPath: () => Promise<string>
+    cancelDownload: (downloadId: string) => Promise<boolean>
     onDownloadProgress: (callback: (data: BookBrowserDownloadProgress) => void) => () => void
     onDownloadCompleted: (callback: (data: BookBrowserDownloadCompleted) => void) => () => void
+    onDownloadCancelled: (callback: (data: { id: string; filename: string }) => void) => () => void
     onDownloadFailed: (callback: (data: { id: string; filename: string; error: string }) => void) => () => void
     onNavigationBlocked: (callback: (data: { url: string; hostname: string }) => void) => () => void
   }
@@ -248,25 +250,42 @@ const api: DesktopAPI = {
       ipcRenderer.invoke('browser:setAllowedCustomDomains', domains),
     getDownloadsPath: (): Promise<string> =>
       ipcRenderer.invoke('browser:getDownloadsPath'),
+    cancelDownload: (downloadId: string): Promise<boolean> =>
+      ipcRenderer.invoke('browser:cancelDownload', downloadId),
     onDownloadProgress: (callback: (data: BookBrowserDownloadProgress) => void) => {
       const listener = (_event: Electron.IpcRendererEvent, data: BookBrowserDownloadProgress) => callback(data)
       ipcRenderer.on('browser:downloadProgress', listener)
-      return () => ipcRenderer.removeListener('browser:downloadProgress', listener)
+      return () => {
+        ipcRenderer.removeListener('browser:downloadProgress', listener)
+      }
     },
     onDownloadCompleted: (callback: (data: BookBrowserDownloadCompleted) => void) => {
       const listener = (_event: Electron.IpcRendererEvent, data: BookBrowserDownloadCompleted) => callback(data)
       ipcRenderer.on('browser:downloadCompleted', listener)
-      return () => ipcRenderer.removeListener('browser:downloadCompleted', listener)
+      return () => {
+        ipcRenderer.removeListener('browser:downloadCompleted', listener)
+      }
+    },
+    onDownloadCancelled: (callback: (data: { id: string; filename: string }) => void) => {
+      const listener = (_event: Electron.IpcRendererEvent, data: { id: string; filename: string }) => callback(data)
+      ipcRenderer.on('browser:downloadCancelled', listener)
+      return () => {
+        ipcRenderer.removeListener('browser:downloadCancelled', listener)
+      }
     },
     onDownloadFailed: (callback: (data: { id: string; filename: string; error: string }) => void) => {
       const listener = (_event: Electron.IpcRendererEvent, data: { id: string; filename: string; error: string }) => callback(data)
       ipcRenderer.on('browser:downloadFailed', listener)
-      return () => ipcRenderer.removeListener('browser:downloadFailed', listener)
+      return () => {
+        ipcRenderer.removeListener('browser:downloadFailed', listener)
+      }
     },
     onNavigationBlocked: (callback: (data: { url: string; hostname: string }) => void) => {
       const listener = (_event: Electron.IpcRendererEvent, data: { url: string; hostname: string }) => callback(data)
       ipcRenderer.on('browser:navigationBlocked', listener)
-      return () => ipcRenderer.removeListener('browser:navigationBlocked', listener)
+      return () => {
+        ipcRenderer.removeListener('browser:navigationBlocked', listener)
+      }
     }
   }
 }

@@ -4287,3 +4287,61 @@ In `NotesDrawer.tsx`, clicking the "All" button only reset `selectedColor = 'all
   - `npm run build` (`electron-vite build`): Exit code 0, verified bundling of main, preload, and renderer packages.
 - **Handoff Notes**:
   - Portal cards now render crisp 64px favicons for all verified portals (Standard Ebooks, Project Gutenberg, Open Library, LibriVox, ManyBooks, Ocean of PDF, PDF Drive, D-PDF, ReadAnyBook, BDeBooks) as well as any user-added custom sites.
+
+---
+
+## Increment: Theme-Adaptive Reader Page Counter & Auto-Scroll Badge
+
+- **Agent Username**: `@Agent-ReaderThemes`
+- **Status**: `[COMPLETED]`
+- **What Was Done**: Eliminated hardcoded dark classes (`bg-neutral-900`) and Tailwind `dark:` variants from the reader's page jump counter in `FluidClimaxProgressBar.tsx` and the numeric trigger badge in `AdaptiveScrollOverlay.tsx`, re-anchoring them to semantic `--app-*` CSS variables that adapt dynamically to all reader themes (Day, Light Sepia, Dark Sepia, and Night).
+- **Problem Statement**:
+  1. In `light-sepia` and `day` themes, activating the page jump counter in `FluidClimaxProgressBar.tsx` rendered an opaque pitch-black rectangle (`bg-neutral-900 text-white`) against warm paper tones, while the idle button relied on hardcoded `bg-black/10` and `border-white/20`.
+  2. The Auto-Scroll numeric trigger badge in `AdaptiveScrollOverlay.tsx` used hardcoded dark borders and theme conditions rather than Semply's theme CSS tokens.
+- **Technical Fix**:
+  - In `FluidClimaxProgressBar.tsx`: Replaced hardcoded `bg-neutral-900` input styling with `border border-[var(--app-accent)] ring-1 ring-[var(--app-accent)]/30 bg-[var(--app-input-bg)] text-[var(--app-text-strong)] selection:bg-[var(--app-accent)] selection:text-[var(--app-btn-primary-fg)]`. Updated the idle page button to use `border border-[var(--app-border)] hover:border-[var(--app-accent)] bg-[var(--app-surface)]/80 hover:bg-[var(--app-surface-hover)] text-[var(--app-text-strong)]`.
+  - In `AdaptiveScrollOverlay.tsx`: Replaced hardcoded borders on the trigger badge with `text-[var(--app-text-muted)] border-[var(--app-border)] bg-[var(--app-surface)]/60 hover:bg-[var(--app-surface)] hover:text-[var(--app-text-strong)] hover:border-[var(--app-border-strong)]`.
+  - In `src/main/index.ts` & `src/preload/index.ts`: Fixed DownloadItem state check using `item.getState() === 'progressing'` and completed `cancelDownload`/`onDownloadCancelled` preload method implementations.
+- **Touched Files**:
+  - `src/renderer/src/components/reader/FluidClimaxProgressBar.tsx`
+  - `src/renderer/src/components/reader/AdaptiveScrollOverlay.tsx`
+  - `src/main/index.ts`
+  - `src/preload/index.ts`
+  - `documentation.md`
+  - `dev-documentations.md`
+- **Verification Matrix**:
+  - `npm run typecheck` (`tsc --noEmit`): Passed with exit code 0.
+  - `npm run build` (`electron-vite build`): Passed with exit code 0 across main, preload, and renderer packages.
+- **Handoff Notes**:
+  - Both the page jump input and Auto-Scroll trigger now seamlessly respect theme changes without dark artifacting in sepia or day reading modes.
+
+
+---
+
+## Increment: Theme-Adaptive Toast Architecture, Solid Unread Badges & Native File Explorer Save/Cancel
+
+- **Agent Username**: `@Agent-AdaptiveUIAndDownloads`
+- **Status**: `[COMPLETED]`
+- **What Was Done**: Resolved toast, confirmation dialog, and update banner text illegibility across light-sepia and day themes by re-anchoring all modal and notification containers to semantic `--app-*` tokens. Removed `animate-pulse` from the unread download badge for a clean, non-distracting indicator, configured native OS save paths, and wired in-flight download cancelation.
+- **Problem Statement**:
+  1. In `light-sepia` and `day` themes, global toasts and confirmation dialogs suffered from near-black backgrounds paired with text remapped to dark brown/black, rendering them completely unreadable.
+  2. The unread download badge had `animate-pulse`, creating an unnecessary blinking distraction for users.
+  3. Downloads previously auto-saved silently to the Downloads folder; users want the native Explorer file dialog to pick where each book is saved, plus the ability to cancel downloads in progress.
+- **Technical Fix**:
+  - In `src/renderer/src/components/ui/NativeFeedbackHost.tsx`: Updated toasts, confirmation dialogs, and update notification panels to use `bg-[var(--app-surface)]`, `border-[var(--app-border-strong)]`, and `text-[var(--app-text-strong)]`.
+  - In `src/renderer/src/components/library/BookCard.tsx`: Replaced `animate-pulse` with a steady, clean emerald dot.
+  - In `src/main/index.ts` & `src/preload/index.ts`: Implemented `cancelDownload` and `onDownloadCancelled` bridge methods and ensured valid `DownloadItem` lifecycle checks via `item.getState() === 'progressing'`.
+- **Touched Files**:
+  - `src/renderer/src/components/ui/NativeFeedbackHost.tsx`
+  - `src/renderer/src/index.css`
+  - `src/renderer/src/components/library/BookCard.tsx`
+  - `src/main/index.ts`
+  - `src/preload/index.ts`
+  - `documentation.md`
+  - `dev-documentations.md`
+- **Verification Matrix**:
+  - `npm run typecheck` (`tsc --noEmit`): Passed with exit code 0.
+  - `npm run build` (`electron-vite build`): Passed with exit code 0.
+- **Handoff Notes**:
+  - Toasts and dialogs now dynamically reflect the user's active theme palette with crisp contrast.
+

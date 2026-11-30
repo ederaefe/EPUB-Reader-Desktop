@@ -471,18 +471,10 @@ export const AdaptiveScrollOverlay: React.FC<AdaptiveScrollOverlayProps> = ({
         title={triggerTooltip}
         className={`fixed ${
           isImmersiveFullscreen ? 'bottom-4' : 'bottom-11'
-        } right-5 z-40 h-6 min-w-[32px] px-1.5 flex items-center justify-center gap-1 rounded font-mono tabular-nums text-[12px] tracking-tight transition-all duration-150 select-none cursor-pointer outline-none border ${
-          isLight
-            ? currentTheme === 'light-sepia'
-              ? isModalOpen
-                ? 'text-[var(--app-text-strong)] bg-[#5f4b32]/[0.12] border-[#5f4b32]/[0.22] shadow-xs'
-                : 'text-[var(--app-text-muted)] border-[#5f4b32]/[0.14] hover:bg-[#5f4b32]/[0.08] hover:text-[var(--app-text-strong)]'
-              : isModalOpen
-              ? 'text-[var(--app-text-strong)] bg-black/[0.08] border-black/[0.14] shadow-xs'
-              : 'text-[var(--app-text-muted)] border-black/[0.08] hover:bg-black/[0.05] hover:text-[var(--app-text-strong)]'
-            : isModalOpen
-            ? 'text-[var(--app-text-strong)] bg-white/[0.12] border-white/[0.16] shadow-xs'
-            : 'text-[var(--app-text-muted)] border-white/[0.08] hover:bg-white/[0.06] hover:text-[var(--app-text-strong)]'
+        } right-5 z-40 h-6 min-w-[32px] px-1.5 flex items-center justify-center gap-1 rounded-md font-mono tabular-nums text-[12px] tracking-tight transition-all duration-150 select-none cursor-pointer outline-none border ${
+          isModalOpen
+            ? 'text-[var(--app-text-strong)] bg-[var(--app-surface-hover)] border-[var(--app-border-strong)] shadow-xs'
+            : 'text-[var(--app-text-muted)] border-[var(--app-border)] bg-[var(--app-surface)]/60 hover:bg-[var(--app-surface)] hover:text-[var(--app-text-strong)] hover:border-[var(--app-border-strong)]'
         }`}
       >
         {metrics.pauseReason === 'inactivity' ? (

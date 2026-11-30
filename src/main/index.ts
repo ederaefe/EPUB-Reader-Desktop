@@ -1461,6 +1461,8 @@ async function validateBookWebsite(rawUrl: string): Promise<{ valid: boolean; ti
   }
 }
 
+const activeBrowserDownloads = new Map<string, Electron.DownloadItem>()
+
 function setupBookBrowserSession(): void {
   const ses = session.fromPartition(BOOK_BROWSER_PARTITION)
 
@@ -1471,20 +1473,19 @@ function setupBookBrowserSession(): void {
   ses.on('will-download', (_event, item) => {
     const rawFilename = item.getFilename()
     const downloadsDir = app.getPath('downloads')
-
-    let targetPath = join(downloadsDir, rawFilename)
-    if (existsSync(targetPath)) {
-      const ext = extname(rawFilename)
-      const nameWithoutExt = basename(rawFilename, ext)
-      let counter = 1
-      while (existsSync(targetPath)) {
-        targetPath = join(downloadsDir, `${nameWithoutExt} (${counter})${ext}`)
-        counter++
-      }
-    }
-
-    item.setSavePath(targetPath)
     const downloadId = `${Date.now()}-${randomBytes(4).toString('hex')}`
+
+    activeBrowserDownloads.set(downloadId, item)
+
+    // Prompt user with native File Explorer save dialog for every download
+    item.setSaveDialogOptions({
+      title: 'Save E-Book to Computer',
+      defaultPath: join(downloadsDir, rawFilename),
+      filters: [
+        { name: 'eBooks & Documents', extensions: ['epub', 'pdf', 'mobi', 'txt', 'azw3', '*'] },
+        { name: 'All Files', extensions: ['*'] }
+      ]
+    })
 
     item.on('updated', (_evt, state) => {
       const totalBytes = item.getTotalBytes()
@@ -1502,17 +1503,24 @@ function setupBookBrowserSession(): void {
     })
 
     item.once('done', (_evt, state) => {
+      activeBrowserDownloads.delete(downloadId)
       if (state === 'completed') {
+        const savedPath = item.getSavePath()
         try {
-          authorizeFile(targetPath)
+          if (savedPath) authorizeFile(savedPath)
         } catch {
           // Ignore if already authorized
         }
         mainWindow?.webContents.send('browser:downloadCompleted', {
           id: downloadId,
-          filePath: targetPath,
-          filename: rawFilename,
+          filePath: savedPath,
+          filename: savedPath ? basename(savedPath) : rawFilename,
           fileSize: item.getReceivedBytes()
+        })
+      } else if (state === 'cancelled') {
+        mainWindow?.webContents.send('browser:downloadCancelled', {
+          id: downloadId,
+          filename: rawFilename
         })
       } else {
         mainWindow?.webContents.send('browser:downloadFailed', {
@@ -1524,6 +1532,16 @@ function setupBookBrowserSession(): void {
     })
   })
 }
+
+handleTrusted('browser:cancelDownload', (_, downloadId: string) => {
+  const item = activeBrowserDownloads.get(downloadId)
+  if (item && item.getState() === 'progressing') {
+    item.cancel()
+    activeBrowserDownloads.delete(downloadId)
+    return true
+  }
+  return false
+})
 
 handleTrusted('browser:validateBookSite', async (_, url: string) => {
   return await validateBookWebsite(url)
